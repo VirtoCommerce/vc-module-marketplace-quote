@@ -10,7 +10,7 @@
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
     <PackageReference Include="VirtoCommerce.Platform.Data" Version="3.1095.0" />
     <PackageReference Include="VirtoCommerce.QuoteModule.Data" Version="3.1006.0" />
-    <PackageReference Include="VirtoCommerce.MarketplaceVendorModule.Data" Version="3.1002.0-alpha.1040" />
+    <PackageReference Include="VirtoCommerce.MarketplaceVendorModule.Data" Version="3.1002.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VirtoCommerce.MarketplaceQuoteModule.Core\VirtoCommerce.MarketplaceQuoteModule.Core.csproj" />
