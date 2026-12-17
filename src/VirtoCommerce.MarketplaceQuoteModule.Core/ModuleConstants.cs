@@ -70,13 +70,13 @@ public static class ModuleConstants
             /// <summary>
             /// Ids of the vendor roles. Vendors reach quotes only through the seller-scoped marketplace quote API.
             /// </summary>
-            public static string[] VendorRoleIds = { "vcmp-owner-role", "vcmp-admin-role", "vcmp-agent-role" };
+            public static IReadOnlyList<string> VendorRoleIds { get; } = ["vcmp-owner-role", "vcmp-admin-role", "vcmp-agent-role"];
 
             /// <summary>
             /// Quote module permissions removed from the saved vendor roles on start: they reach every quote request
             /// in the marketplace. Earlier versions gave access, read and update to Vendor Owner and Vendor Admin.
             /// </summary>
-            public static string[] RevokedVendorPermissions = QuoteModule.Core.ModuleConstants.Security.Permissions.AllPermissions.ToArray();
+            public static IReadOnlyList<string> RevokedVendorPermissions { get; } = [.. QuoteModule.Core.ModuleConstants.Security.Permissions.AllPermissions];
         }
     }
 

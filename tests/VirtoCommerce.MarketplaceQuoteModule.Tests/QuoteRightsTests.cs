@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -82,6 +83,21 @@ public class QuoteRightsTests
         Assert.Contains(QuotePermissions.Update, permissions);
         Assert.Contains(SellerQuotePermissions.SellerQuotesRead, permissions);
         Assert.Contains(SellerQuotePermissions.SellerQuotesUpdate, permissions);
+    }
+
+    [Fact]
+    public void VendorRoleIdsAndRevokedPermissions_CannotBeChanged()
+    {
+        // Arrange
+        var lists = new[] { Roles.VendorRoleIds, Roles.RevokedVendorPermissions };
+
+        // Act
+        var writes = lists.Select(list => Record.Exception(() => ((IList<string>)list)[0] = CustomPermission)).ToList();
+
+        // Assert
+        Assert.All(writes, x => Assert.IsType<NotSupportedException>(x));
+        Assert.Equal(["vcmp-owner-role", "vcmp-admin-role", "vcmp-agent-role"], Roles.VendorRoleIds);
+        Assert.Equal(QuotePermissions.AllPermissions, Roles.RevokedVendorPermissions);
     }
 
     [Theory]

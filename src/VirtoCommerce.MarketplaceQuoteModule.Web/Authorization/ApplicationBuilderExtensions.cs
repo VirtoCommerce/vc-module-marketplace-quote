@@ -60,7 +60,7 @@ public static class ApplicationBuilderExtensions
 
         if (VcmpQuoteModule.ModuleConstants.Security.Roles.VendorRoleIds.Contains(role.Id))
         {
-            var revokedPermissions = VcmpQuoteModule.ModuleConstants.Security.Roles.RevokedVendorPermissions ?? [];
+            var revokedPermissions = VcmpQuoteModule.ModuleConstants.Security.Roles.RevokedVendorPermissions;
             permissions = permissions.Where(x => !revokedPermissions.Contains(x.Name));
         }
 
