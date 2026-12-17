@@ -22,7 +22,6 @@ import {
   QuoteAddress,
   ShipmentMethod,
 } from "../../../api_client/virtocommerce.marketplacequote";
-import { QuoteModuleClient } from "../../../api_client/virtocommerce.quote";
 import { useI18n } from "vue-i18n";
 import { useTimeoutFn } from "@vueuse/core";
 
@@ -73,7 +72,6 @@ const ENTITY_TYPE = "VirtoCommerce.QuoteModule.Core.Models.QuoteRequest";
 export function useQuoteDetails(): IUseQuoteDetails {
   const { getApiClient } = useApiClient(VcmpQuoteClient);
   const { getApiClient: getStateMachineApiClient } = useApiClient(StateMachineClient);
-  const { getApiClient: getQuoteModuleApiClient } = useApiClient(QuoteModuleClient);
 
   const { t } = useI18n({ useScope: "global" });
   const toolbar = ref([]) as Ref<IBladeToolbar[]>;
@@ -114,7 +112,7 @@ export function useQuoteDetails(): IUseQuoteDetails {
 
     currentValue.value = result;
 
-    var shipmentMethods = await (await getQuoteModuleApiClient()).getShipmentMethods(currentValue.value.id!);
+    var shipmentMethods = await (await getApiClient()).getShipmentMethods(currentValue.value.id!);
     shippingMethodOptions.value = shipmentMethods ?? [];
 
     resetModificationState();

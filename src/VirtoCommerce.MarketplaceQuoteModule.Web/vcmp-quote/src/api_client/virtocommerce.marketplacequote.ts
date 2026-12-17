@@ -180,6 +180,61 @@ export class VcmpQuoteClient extends AuthApiBase {
   }
 
   /**
+   * @param id (optional)
+   * @return OK
+   */
+  getShipmentMethods(id?: string | undefined): Promise<ShipmentMethod[]> {
+    let url_ = this.baseUrl + "/api/vcmp/quote/shipmentmethods?";
+    if (id === null) throw new globalThis.Error("The parameter 'id' cannot be null.");
+    else if (id !== undefined) url_ += "id=" + encodeURIComponent("" + id) + "&";
+    url_ = url_.replace(/[?&]$/, "");
+
+    let options_: RequestInit = {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+    };
+
+    return this.transformOptions(options_)
+      .then((transformedOptions_) => {
+        return this.http.fetch(url_, transformedOptions_);
+      })
+      .then((_response: Response) => {
+        return this.processGetShipmentMethods(_response);
+      });
+  }
+
+  protected processGetShipmentMethods(response: Response): Promise<ShipmentMethod[]> {
+    const status = response.status;
+    let _headers: any = {};
+    if (response.headers && response.headers.forEach) {
+      response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+    }
+    if (status === 200) {
+      return response.text().then((_responseText) => {
+        let result200: any = null;
+        result200 =
+          _responseText === "" ? null : (JSON.parse(_responseText, this.jsonParseReviver) as ShipmentMethod[]);
+        return result200;
+      });
+    } else if (status === 401) {
+      return response.text().then((_responseText) => {
+        return throwException("Unauthorized", status, _responseText, _headers);
+      });
+    } else if (status === 403) {
+      return response.text().then((_responseText) => {
+        return throwException("Forbidden", status, _responseText, _headers);
+      });
+    } else if (status !== 200 && status !== 204) {
+      return response.text().then((_responseText) => {
+        return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+      });
+    }
+    return Promise.resolve<ShipmentMethod[]>(null as any);
+  }
+
+  /**
    * @param body (optional)
    * @return OK
    */

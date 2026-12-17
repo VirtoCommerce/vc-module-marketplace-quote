@@ -9,6 +9,21 @@ public static class ModuleConstants
 {
     public static class Security
     {
+        public static class Permissions
+        {
+            /// <summary>
+            /// Read the seller's own quote requests through the marketplace quote API.
+            /// </summary>
+            public const string SellerQuotesRead = "seller:quotes:read";
+
+            /// <summary>
+            /// Change the seller's own quote requests through the marketplace quote API.
+            /// </summary>
+            public const string SellerQuotesUpdate = "seller:quotes:update";
+
+            public static string[] AllPermissions { get; } = { SellerQuotesRead, SellerQuotesUpdate };
+        }
+
         public static class Roles
         {
             public static readonly Role Operator = new()
@@ -19,6 +34,8 @@ public static class ModuleConstants
                     QuoteModule.Core.ModuleConstants.Security.Permissions.Access,
                     QuoteModule.Core.ModuleConstants.Security.Permissions.Read,
                     QuoteModule.Core.ModuleConstants.Security.Permissions.Update,
+                    Security.Permissions.SellerQuotesRead,
+                    Security.Permissions.SellerQuotesUpdate,
                 }
                 .Select(x => new Permission { GroupName = "Quotes", Name = x })
                 .ToList()
@@ -29,9 +46,8 @@ public static class ModuleConstants
                 Id = "vcmp-owner-role",
                 Permissions = new[]
                 {
-                    QuoteModule.Core.ModuleConstants.Security.Permissions.Access,
-                    QuoteModule.Core.ModuleConstants.Security.Permissions.Read,
-                    QuoteModule.Core.ModuleConstants.Security.Permissions.Update,
+                    Security.Permissions.SellerQuotesRead,
+                    Security.Permissions.SellerQuotesUpdate,
                 }
                 .Select(x => new Permission { GroupName = "Quotes", Name = x })
                 .ToList()
@@ -42,9 +58,8 @@ public static class ModuleConstants
                 Id = "vcmp-admin-role",
                 Permissions = new[]
                 {
-                    QuoteModule.Core.ModuleConstants.Security.Permissions.Access,
-                    QuoteModule.Core.ModuleConstants.Security.Permissions.Read,
-                    QuoteModule.Core.ModuleConstants.Security.Permissions.Update,
+                    Security.Permissions.SellerQuotesRead,
+                    Security.Permissions.SellerQuotesUpdate,
                 }
                 .Select(x => new Permission { GroupName = "Quotes", Name = x })
                 .ToList()
@@ -52,6 +67,16 @@ public static class ModuleConstants
 
             public static Role[] AllRoles = { Operator, VendorOwner, VendorAdmin };
 
+            /// <summary>
+            /// Ids of the vendor roles. Vendors reach quotes only through the seller-scoped marketplace quote API.
+            /// </summary>
+            public static string[] VendorRoleIds = { "vcmp-owner-role", "vcmp-admin-role", "vcmp-agent-role" };
+
+            /// <summary>
+            /// Quote module permissions removed from the saved vendor roles on start: they reach every quote request
+            /// in the marketplace. Earlier versions gave access, read and update to Vendor Owner and Vendor Admin.
+            /// </summary>
+            public static string[] RevokedVendorPermissions = QuoteModule.Core.ModuleConstants.Security.Permissions.AllPermissions.ToArray();
         }
     }
 

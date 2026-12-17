@@ -12,7 +12,8 @@ using VirtoCommerce.MarketplaceQuoteModule.Data.Queries;
 using VirtoCommerce.MarketplaceVendorModule.Core.Common;
 using VirtoCommerce.MarketplaceVendorModule.Data.Authorization;
 using VirtoCommerce.QuoteModule.Core.Models;
-using Permissions = VirtoCommerce.QuoteModule.Core.ModuleConstants.Security.Permissions;
+using ShipmentMethod = VirtoCommerce.QuoteModule.Core.Models.ShipmentMethod;
+using Permissions = VirtoCommerce.MarketplaceQuoteModule.Core.ModuleConstants.Security.Permissions;
 
 namespace VirtoCommerce.MarketplaceQuoteModule.Web.Controllers.Api;
 
@@ -36,7 +37,7 @@ public class VcmpQuoteController : ControllerBase
     [Route("search")]
     public async Task<ActionResult<SellerQuoteSearchResult>> Search([FromBody] SearchQuoteRequestsQuery query)
     {
-        var authorizationResult = await _authorizationService.AuthorizeAsync(User, query, new SellerAuthorizationRequirement(Permissions.Read));
+        var authorizationResult = await _authorizationService.AuthorizeAsync(User, query, new SellerAuthorizationRequirement(Permissions.SellerQuotesRead));
         if (!authorizationResult.Succeeded)
         {
             return Forbid();
@@ -52,7 +53,7 @@ public class VcmpQuoteController : ControllerBase
         var query = ExType<GetQuoteRequestQuery>.New();
         query.Id = id;
 
-        var authorizationResult = await _authorizationService.AuthorizeAsync(User, query, new SellerAuthorizationRequirement(Permissions.Read));
+        var authorizationResult = await _authorizationService.AuthorizeAsync(User, query, new SellerAuthorizationRequirement(Permissions.SellerQuotesRead));
         if (!authorizationResult.Succeeded)
         {
             return Forbid();
@@ -62,6 +63,23 @@ public class VcmpQuoteController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet]
+    [Route("shipmentmethods")]
+    public async Task<ActionResult<ShipmentMethod[]>> GetShipmentMethods([FromQuery] string id)
+    {
+        var query = ExType<GetQuoteShipmentMethodsQuery>.New();
+        query.Id = id;
+
+        var authorizationResult = await _authorizationService.AuthorizeAsync(User, query, new SellerAuthorizationRequirement(Permissions.SellerQuotesRead));
+        if (!authorizationResult.Succeeded)
+        {
+            return Forbid();
+        }
+        var result = await _mediator.Send(query);
+
+        return result != null ? Ok(result) : NotFound();
+    }
+
     [HttpPost]
     [Route("calculatetotals")]
     public async Task<ActionResult<QuoteRequest>> CalculateTotals([FromBody] QuoteRequest quoteRequest)
@@ -69,7 +87,7 @@ public class VcmpQuoteController : ControllerBase
         var command = ExType<CalculateTotalsCommand>.New();
         command.QuoteRequest = quoteRequest;
 
-        var authorizationResult = await _authorizationService.AuthorizeAsync(User, command, new SellerAuthorizationRequirement(Permissions.Read));
+        var authorizationResult = await _authorizationService.AuthorizeAsync(User, command, new SellerAuthorizationRequirement(Permissions.SellerQuotesRead));
         if (!authorizationResult.Succeeded)
         {
             return Forbid();
@@ -86,7 +104,7 @@ public class VcmpQuoteController : ControllerBase
         var command = ExType<UpdateQuoteRequestCommand>.New();
         command.QuoteRequest = quoteRequest;
 
-        var authorizationResult = await _authorizationService.AuthorizeAsync(User, command, new SellerAuthorizationRequirement(Permissions.Update));
+        var authorizationResult = await _authorizationService.AuthorizeAsync(User, command, new SellerAuthorizationRequirement(Permissions.SellerQuotesUpdate));
         if (!authorizationResult.Succeeded)
         {
             return Forbid();
