@@ -99,7 +99,7 @@ defineBlade({
   url: "/quotes",
   name: "QuotesList",
   isWorkspace: true,
-  permissions: ["quote:read"],
+  permissions: ["seller:quotes:read"],
   menuItem: {
     title: "QUOTES.MENU.TITLE",
     icon: "lucide-file-text",
